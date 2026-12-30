@@ -151,8 +151,8 @@
         setTimeout(function () {
           connecting(true, true);
           build();
-          setTimeout(function () { connecting(false); }, 800);
-        }, Math.max(0, 900 - (Date.now() - since)));
+          setTimeout(function () { connecting(false); }, 1500);
+        }, Math.max(0, 3000 - (Date.now() - since)));   // long enough to be seen
       });
     }).catch(function (e) {
       connecting(false);
@@ -339,8 +339,14 @@
     }
     weather();
     var box = el('div', 'hello');
-    var planks = el('div', 'planks');
-    for (var i = 0; i < 4; i++) planks.appendChild(el('i'));
+    // what the app does, slowly: numbers are counted here and land in the wall
+    var flow = el('div', 'flow');
+    var side = function (cls, name) {
+      return '<div class="' + cls + '"><b>' + name + '</b>' + [[72, 22], [96, 58], [60, 8]].map(function (r, i) {
+        return '<p style="--i:' + i + '"><u style="width:' + r[0] + '%"></u><span>' + r[1] + '</span></p>';
+      }).join('') + '</div>';
+    };
+    flow.innerHTML = side('from', 'הספירה') + '<div class="way"><i></i>←</div>' + side('to', 'הקיר של יוני');
     var title = el('h2', '', greeting[0]), sub = el('p', '', greeting[1]);
     title.id = 'hello';
     sub.id = 'hello-sub';
@@ -349,7 +355,7 @@
       note('');
       (signedIn() ? Promise.resolve() : signIn()).then(openWall).catch(function (e) { note(e.message); });
     };
-    box.append(planks, title, sub, ok);
+    box.append(flow, title, sub, ok);
     list.appendChild(box);
   }
 
