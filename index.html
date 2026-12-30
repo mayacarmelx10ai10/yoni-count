@@ -96,25 +96,34 @@ h2{margin:0;height:40px;display:flex;align-items:center;padding:0 20px;backgroun
 #conn.done h3{color:#1F8A52}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes dot{0%{left:calc(100% - 11px);opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
-/* the count on one side, the wall on the other */
-.flow{display:flex;align-items:center;gap:8px;width:100%;max-width:360px;margin-top:auto}
-.flow>.from,.flow>.to{flex:1;min-width:0;padding:10px;border-radius:16px;background:#FFF6D6;text-align:start}
-.flow>.to{background:#E5F5EC}
-.flow b{display:block;font-size:15px;font-weight:800;margin-bottom:6px;white-space:nowrap}
-.flow p{display:flex;align-items:center;justify-content:space-between;gap:6px;height:34px;margin:4px 0 0;padding:0 8px;border-radius:9px;background:#fff}
-.flow p u{display:block;height:8px;max-width:60px;border-radius:4px;background:var(--line)}
-.flow p span{font-size:18px;font-weight:800;color:var(--ink);animation:counted 8s calc(var(--i) * .9s + .6s) infinite both}
-.flow .to p span{color:#1F8A52;animation-delay:calc(var(--i) * .9s + 4s)}
-.way{position:relative;flex:none;width:30px;text-align:center;font-size:24px;font-weight:800}
-.way i{position:absolute;top:-6px;right:0;width:11px;height:11px;border-radius:50%;background:#D6456B;animation:hop 8s 3.2s infinite both}
-@keyframes counted{0%{opacity:0;transform:scale(.4)}6%{opacity:1;transform:scale(1.2)}9%,82%{opacity:1;transform:none}90%,100%{opacity:0}}
-@keyframes hop{0%{right:0;opacity:0}3%{opacity:1}14%{right:19px;opacity:1}18%,100%{right:19px;opacity:0}}
+body:has(.hello) header{display:none}
+.hello{padding-top:env(safe-area-inset-top)}
+/* first screen demo: boards, the app on a phone, the wall sheet */
+.demo{width:100%;max-width:340px;margin:auto 0;display:flex;flex-direction:column;gap:16px}
+.yard{display:flex;justify-content:space-around;align-items:flex-end;height:104px;padding:0 8px 8px;border-radius:18px;background:#F7EBDD}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+.stack i{width:70px;height:11px;border-radius:4px;background:#E0B47A;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);opacity:0;transform:translateY(-20px);transition:.2s}
+.stack i.on{opacity:1;transform:none}
+.stack em{order:2;height:26px;font-style:normal;font-weight:800;font-size:21px}
+.phone,.sheet{position:relative;padding:6px 12px 10px;border:2px solid var(--ink);border-radius:18px}
+.phone,.sheet{margin-top:8px;padding-top:14px}
+.phone>svg,.sheet>svg{position:absolute;top:-16px;right:14px;width:30px;height:30px;padding:4px;border-radius:50%;background:var(--ink);color:#fff}
+.sheet{border-color:#1F8A52;background:#E5F5EC}
+.sheet>svg{background:#1F8A52}
+.sheet h6{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:14px;font-weight:800}
+.hello .demo p{display:flex;justify-content:space-between;align-items:center;height:28px;margin:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:700}
+.demo p b{font-size:21px;opacity:0;transform:scale(.4);transition:.3s}
+.demo p b.on{opacity:1;transform:none}
+.sheet p b{color:#1F8A52}
+.phone .go{margin-top:8px;height:34px;border-radius:99px;background:var(--line);color:#fff;font-size:16px;font-weight:800;line-height:34px;text-align:center;transition:.2s}
+.phone .go.ready{background:var(--ink)}
+.phone .go.press{background:#1F8A52;transform:scale(.93)}
 .node{position:relative}
 .node b{position:absolute;top:100%;margin-top:10px;font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
 .stage+h3{margin-top:52px}
 .hello{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
 .hello .planks{margin-top:auto;flex:none}
-.hello h2{display:block;height:auto;margin:18px 0 0;padding:0;background:none;font-size:28px}
+.hello h2{display:block;height:auto;margin:0;padding:0;background:none;font-size:28px}
 .hello p{margin:0;font-size:18px;font-weight:600;color:var(--muted);text-wrap:balance}
 .hello button{flex:none;width:100%;min-height:54px;margin-top:auto;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:800}
 .planks{display:flex;flex-direction:column;align-items:center;gap:5px;height:104px;justify-content:flex-end}
@@ -126,7 +135,7 @@ h2{margin:0;height:40px;display:flex;align-items:center;padding:0 20px;backgroun
 @keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-6deg)}to{opacity:1;transform:none}}
 button{transition:transform .12s ease,filter .12s ease}
 button:active{filter:brightness(.9)}
-@media (prefers-reduced-motion:reduce){.flow span{animation:none!important}*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 header{gap:12px}
 /* the hidden close button's wrapper must not add a gap, so both sides keep the same padding */
 header>div:last-child{display:contents}

@@ -332,6 +332,45 @@
       }).catch(function () {});
   }
 
+  // what the app does, on the first screen: boards are counted, fill the app, and go to the wall together
+  function demo() {
+    var P = [['MDF 4', 5], ['MDF 6', 3], ['טווין', 4]];
+    var rows = P.map(function (p) { return '<p><span>' + p[0] + '</span><b>' + p[1] + '</b></p>'; }).join('');
+    var d = el('div', 'demo');
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<div class="yard">' + P.map(function (p) {
+      return '<div class="stack">' + new Array(p[1] + 1).join('<i></i>') + '<em></em></div>';
+    }).join('') + '</div>' +
+      '<div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg>' + rows +
+      '<div class="go">שלח לקיר</div></div>' +
+      '<div class="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8v8H8zM8 13h8M12 9v8"/></svg><h6>הקיר של יוני</h6>' + rows + '</div>';
+    var all = function (q) { return d.querySelectorAll(q); };
+    var stacks = all('.stack'), app = all('.phone b'), wall = all('.sheet b'), send = d.querySelector('.go');
+    var on = function (list, yes) { list.forEach(function (e) { e.classList.toggle('on', yes); }); };
+    function run(first) {
+      if (!first && !d.isConnected) return;   // left the first screen
+      on(all('.stack i'), false); on(app, false); on(wall, false);
+      stacks.forEach(function (s) { s.lastChild.textContent = ''; });
+      send.className = 'go';
+      var t = 400;
+      var at = function (ms, f) { setTimeout(f, ms); };
+      P.forEach(function (p, k) {
+        stacks[k].querySelectorAll('i').forEach(function (board, i) {
+          at(t, function () { board.classList.add('on'); stacks[k].lastChild.textContent = i + 1; });
+          t += 250;
+        });
+        at(t + 100, function () { app[k].classList.add('on'); });
+        t += 450;
+      });
+      at(t, function () { send.className = 'go ready'; }); t += 700;
+      at(t, function () { send.className = 'go ready press'; }); t += 350;
+      at(t, function () { send.className = 'go ready'; on(wall, true); }); t += 3200;
+      at(t, run);
+    }
+    run(true);
+    return d;
+  }
+
   function buildSetup() {
     if (!conf.clientId) {
       list.appendChild(el('div', 'empty', 'האפליקציה עוד לא מחוברת לגוגל'));
@@ -339,14 +378,6 @@
     }
     weather();
     var box = el('div', 'hello');
-    // what the app does, slowly: numbers are counted here and land in the wall
-    var flow = el('div', 'flow');
-    var side = function (cls, name) {
-      return '<div class="' + cls + '"><b>' + name + '</b>' + [[72, 22], [96, 58], [60, 8]].map(function (r, i) {
-        return '<p style="--i:' + i + '"><u style="width:' + r[0] + '%"></u><span>' + r[1] + '</span></p>';
-      }).join('') + '</div>';
-    };
-    flow.innerHTML = side('from', 'הספירה') + '<div class="way"><i></i>←</div>' + side('to', 'הקיר של יוני');
     var title = el('h2', '', greeting[0]), sub = el('p', '', greeting[1]);
     title.id = 'hello';
     sub.id = 'hello-sub';
@@ -355,7 +386,7 @@
       note('');
       (signedIn() ? Promise.resolve() : signIn()).then(openWall).catch(function (e) { note(e.message); });
     };
-    box.append(flow, title, sub, ok);
+    box.append(title, sub, demo(), ok);
     list.appendChild(box);
   }
 
