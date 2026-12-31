@@ -1,5 +1,6 @@
 (function () {
   var STORE = 'yoni-count-v2';
+  var VERSION = '31.12-1';   // change on every publish; shown at the bottom of the history
   var MONTHLY = 'פעם בחודש';
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), rows = [];
@@ -411,6 +412,10 @@
   var time = function (iso) { var d = new Date(iso); return two(d.getHours()) + ':' + two(d.getMinutes()); };
 
   function buildHistory() {
+    buildCards();
+    list.appendChild(el('div', 'ver', 'גרסה ' + VERSION));
+  }
+  function buildCards() {
     state.failed.forEach(function (f) {
       var card = el('div', 'card');
       var text = el('div');
