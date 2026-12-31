@@ -1,6 +1,6 @@
 (function () {
   var STORE = 'yoni-count-v2';
-  var VERSION = '31.12-2';   // change on every publish; shown at the bottom of the history
+  var VERSION = '1.0';   // raise on every publish (1.1, 1.2…); shown at the bottom of the history
   var MONTHLY = 'פעם בחודש';
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), rows = [];
