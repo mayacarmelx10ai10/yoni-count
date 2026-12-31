@@ -1,6 +1,6 @@
 (function () {
   var STORE = 'yoni-count-v2';
-  var VERSION = '31.12-1';   // change on every publish; shown at the bottom of the history
+  var VERSION = '31.12-2';   // change on every publish; shown at the bottom of the history
   var MONTHLY = 'פעם בחודש';
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), rows = [];
@@ -91,7 +91,7 @@
   // the list is slow to arrive: a line for Yoni with an animation
   function loader() {
     var box = el('div', 'wait');
-    box.innerHTML = '<div class="say">רגע יוני, מסדרים את הרשימה…</div><div class="sort">' +
+    box.innerHTML = '<div class="say">רגע אדוני, הרשימה מסתדרת בשורה…</div><div class="sort">' +
       [110, 72, 128, 90, 58, 116, 84, 100]
         .map(function (w, i) { return '<i style="--d:' + (0.7 + i * 0.6).toFixed(1) + 's"><u style="--w:' + w + 'px"></u></i>'; }).join('') +
       '</div>';
@@ -316,8 +316,116 @@
     render();
   }
 
-  var greeting = ['היי יוני 👋', 'טוב לראות אותך. בוא נספור'];
+  // Maya's list, by time of day and weather; the icons sit next to the title
+  var LINES = {
+    morning: {
+      mild: [
+        ['צפרא טבא, אדון יוני!', 'הקפה בענייני קפה והמלאי בענייני ספירה.'],
+        ['בוקר אור, כבודו!', 'קמת? ספרת? או שטרם הספיקות?'],
+        ['בוקר טוב, מר יוני!', 'האם כבודו ערוך ומוכן לספירת הספירות?'],
+        ['בוקר טוב, חביבי!', 'מזג האוויר בסדר. הבה נראה אם גם המלאי בסדר.'],
+        ['צפרא טבא, יוני!', 'מה היה לנו אתמול, ומה יש לנו היום?'],
+        ['בוקר אור, אדוני!', 'התנאים אידיאליים. עכשיו רק נשאר לספור.']],
+      hot: [
+        ['צפרא טבא, אדון יוני!', 'עוד לא התחלנו את היום וכבר המצב האקלימי השתפר לרעה.'],
+        ['בוקר טוב, כבודו!', 'החום עולה, אבל אין זו סיבה להעלות את הכמויות.'],
+        ['בוקר אור, חביבי!', 'קודם נשתה משהו, אחר כך ניגש לענייני המלאי.'],
+        ['בוקר טוב, יוני!', 'מבחינת המעלות יש לנו מספיק. מה מבחינת הלוחות?'],
+        ['צפרא טבא, אדוני!', 'היום מומלץ לספור בצל. אם אין צל, תספור את מה שיש.'],
+        ['בוקר טוב, מר יוני!', 'חם לך? חם. יש מלאי? יש. אז מה עושים?']],
+      cold: [
+        ['צפרא טבא, אדון יוני!', 'קרירות רצינית יש לנו הבוקר. שלא לומר קרה.'],
+        ['בוקר טוב, כבודו!', 'קודם נחמם את הידיים, אחר כך ניגש לעניינים המספריים.'],
+        ['בוקר אור, יוני!', 'הקומקום מוכן? הידיים מוכנות? ומה עם כבודו?'],
+        ['צפרא טבא, חביבי!', 'הטמפרטורות נמוכות. נקווה שלא כן המלאי.'],
+        ['בוקר טוב, אדוני!', 'האם כבודו לבוש בהתאם לתנאים האקלימיים?'],
+        ['בוקר אור, מר יוני!', 'קר בחוץ, חם בקפה. תעשה את החשבון.']],
+      rain: [
+        ['צפרא טבא, אדון יוני!', 'האם כבודו הגיע בשלום או רק הגיע?'],
+        ['בוקר טוב, חביבי!', 'את כמות המשקעים כבר ספרו. לנו נשאר המלאי.'],
+        ['בוקר אור, מר יוני!', 'מבחינת מים אנחנו מסודרים. מה מבחינת הלוחות?'],
+        ['צפרא טבא, כבודו!', 'הצטיידת במטרייה או שאתה סומך על הנסיבות?'],
+        ['בוקר טוב, יוני!', 'היום סופרים בין הטיפות. את הטיפות עצמן אין צורך לספור.'],
+        ['בוקר אור, אדוני!', 'הגשם לא מתחשב במלאי והמלאי לא מתחשב בגשם. רק אתה מתחשב בשניהם.']]
+    },
+    noon: {
+      mild: [
+        ['צהריים טובים, אדון יוני!', 'מה שספרנו ספרנו, עכשיו נספור את מה שלא ספרנו.'],
+        ['שלום לכבודו!', 'באת לספור את הלוחות או לעמוד על טיבם?'],
+        ['צהריים טובים, חביבי!', 'בענייני אוכל יש הפסקה, בענייני מלאי יש השלמה.'],
+        ['צהריים טובים, יוני!', 'ספרנו הכול או שהכול זה רק מה שספרנו?'],
+        ['שלום וברכה, מר יוני!', 'מזג האוויר לשביעות רצוננו. ומה באשר לכמויות?'],
+        ['צהריים טובים, אדוני!', 'האם אנחנו מתקדמים לקראת הסוף או רק מתרחקים מההתחלה?']],
+      hot: [
+        ['צהריים טובים, אדון יוני!', 'המצב האקלימי השתפר לרעה.'],
+        ['שלום לכבודו!', 'הטמפרטורות עלו. האם גם הכמויות, או שזו טעות בספירה?'],
+        ['צהריים טובים, חביבי!', 'תשתה בנחת ותספור בנחת. אין לנו שום סכסוך עם השעון.'],
+        ['צהריים טובים, יוני!', 'החום הוא בלתי נסבל. המלאי, לעומת זאת, ניתן לספירה.'],
+        ['שלום לכבודו!', 'מים יש? כובע יש? מוטיבציה יש? נסתפק בשניים הראשונים.'],
+        ['צהריים טובים, מר יוני!', 'השמש עובדת במשרה מלאה. אין צורך להתחרות בה.']],
+      cold: [
+        ['צהריים טובים, אדון יוני!', 'השעה שעת צהריים, הטמפרטורה עוד בענייני בוקר.'],
+        ['שלום לכבודו!', 'יש קור ויש מלאי. את הקור מרגישים, את המלאי סופרים.'],
+        ['צהריים טובים, חביבי!', 'כוס תה לכבודו וניגש לעניינים הכמותיים.'],
+        ['צהריים טובים, יוני!', 'האצבעות קפואות? נא לא לעגל מספרים מטעמי נוחות.'],
+        ['שלום וברכה, אדוני!', 'השמש נוכחת, אבל לא ממלאת את תפקידה.'],
+        ['צהריים טובים, מר יוני!', 'מבחינת הקור הגענו למסקנות. מבחינת המלאי אנחנו עוד בודקים.']],
+      rain: [
+        ['צהריים טובים, אדון יוני!', 'הגשם ירד, השאלה אם גם המלאי ירד.'],
+        ['שלום לכבודו!', 'מבחינת הגשם יש כמויות. הבה נבדוק מבחינת המלאי.'],
+        ['צהריים טובים, חביבי!', 'האם הגשם תפס אותך או שתפסת מחסה?'],
+        ['צהריים טובים, יוני!', 'החזאי אמר גשם לפרקים. אנחנו כרגע בפרק.'],
+        ['שלום לכבודו!', 'רטוב מלמעלה, רטוב מלמטה. ומה מצבנו מבחינה מספרית?'],
+        ['צהריים טובים, מר יוני!', 'הגשם עושה את שלו, המלאי עושה את שלו, ורק כבודו עושה את העבודה.']]
+    },
+    evening: {
+      mild: [
+        ['רמשא טבא, אדון יוני!', 'גמרנו עם הספירה או שהספירה עוד לא גמרה איתנו?'],
+        ['ערב טוב, כבודו!', 'בשעה כזאת סופרים כבשים. מה קרה שכבודו עדיין סופר לוחות?']],
+      hot: [
+        ['רמשא טבא, אדון יוני!', 'השמש סיימה את עבודתה. מה בדבר כבודו?'],
+        ['ערב טוב, חביבי!', 'החום נשאר, המלאי נשאר, וגם אתה נשארת?']],
+      cold: [
+        ['רמשא טבא, אדון יוני!', 'מבחינת הקור מיצינו. האם גם מבחינת המלאי?'],
+        ['ערב טוב, כבודו!', 'בבית מחכה לך כוס תה. פה מחכים לך לוחות. לשיקולך.']],
+      rain: [
+        ['רמשא טבא, אדון יוני!', 'הגשם טרם סיים את תפקידו. ומה באשר לכבודו?'],
+        ['ערב טוב, חביבי!', 'מילא לספור, מילא בגשם, אבל בשעה כזאת?']]
+    }
+  };
+  // weather icons only, a different one on every entry
+  var ICONS = {
+    mild: ['🌤️', '😎', '☕'],
+    hot: ['🥵', '🫠', '☀️', '🧢', '🍉'],
+    cold: ['🥶', '🧤', '☕', '🧣', '❄️'],
+    rain: ['🌧️', '🥾', '☔', '💧', '⛈️']
+  };
+  var sky = '';   // rain, hot or cold; empty on a mild day or before the forecast arrives
+  var turn = 0;
+  function daytime() {
+    var hour = new Date().getHours();
+    return hour < 11 ? 'morning' : hour < 17 ? 'noon' : 'evening';
+  }
+  function greeting() {
+    var set = LINES[daytime()][sky || 'mild'];
+    return set[turn % set.length];
+  }
   var asked = false;
+  // a long title breaks after the comma
+  function headline() {
+    var icons = ICONS[sky || 'mild'];
+    // no sun or sunglasses in the evening
+    if (daytime() === 'evening') icons = { mild: ['🌙', '✨'], hot: ['🥵', '🫠'] }[sky || 'mild'] || icons;
+    var t = greeting()[0] + ' ' + icons[turn % icons.length];
+    return t.length > 20 ? t.replace(', ', ',\n') : t;
+  }
+  // a long sentence breaks at the punctuation mark closest to its middle
+  function saying() {
+    var s = greeting()[1], best = -1, m, mark = /[.,?!] /g;
+    if (s.length <= 34) return s;
+    while ((m = mark.exec(s))) if (best < 0 || Math.abs(m.index - s.length / 2) < Math.abs(best - s.length / 2)) best = m.index;
+    return best < 0 ? s : s.slice(0, best + 1) + '\n' + s.slice(best + 2);
+  }
   function weather() {
     if (asked) return;
     asked = true;
@@ -325,14 +433,9 @@
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + at.lat + '&longitude=' + at.lon + '&current=temperature_2m,precipitation')
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        var t = r.current.temperature_2m, hour = new Date().getHours();
-        greeting = r.current.precipitation > 0 ? ['גשם בחוץ, יוני 🌧️', 'שים מעיל. הלוחות מחכים ביובש']
-          : t >= 29 ? ['חם היום, יוני 🥵', 'כוס מים קרים ואז סופרים']
-          : t <= 14 ? ['קריר בחוץ, יוני 🧣', 'קפה חם ביד ויוצאים לספור']
-          : hour < 11 ? ['בוקר טוב, יוני ☀️', 'יום מושלם לספירה']
-          : hour < 17 ? ['צהריים טובים, יוני 🌤️', 'מזג אוויר נעים לספירה']
-          : ['ערב טוב, יוני 🌙', 'עוד ספירה אחת והביתה'];
-        if ($('hello')) { $('hello').textContent = greeting[0]; $('hello-sub').textContent = greeting[1]; }
+        var t = r.current.temperature_2m;
+        sky = r.current.precipitation > 0 ? 'rain' : t >= 29 ? 'hot' : t <= 14 ? 'cold' : '';
+        if ($('hello')) { $('hello').textContent = headline(); $('hello-sub').textContent = saying(); }
       }).catch(function () {});
   }
 
@@ -383,8 +486,11 @@
       return;
     }
     weather();
+    turn = state.turn || 0;
+    state.turn = turn + 1;
+    save();
     var box = el('div', 'hello');
-    var title = el('h2', '', greeting[0]), sub = el('p', '', greeting[1]);
+    var title = el('h2', '', headline()), sub = el('p', '', saying());
     title.id = 'hello';
     sub.id = 'hello-sub';
     var ok = el('button', '', state.sheetId ? 'להתחיל לספור' : 'התחברות עם גוגל');
@@ -487,7 +593,7 @@
       (monthlyDone ? ' · חודשי ' + monthlyDone : '');
     $('nav').hidden = !state.fix || view !== 'count' || active >= 0;
     $('search').hidden = !counting || active >= 0;
-    $('tabs').hidden = !state.sheetId || !welcomed || !!state.fix || active >= 0;
+    $('tabs').hidden = !state.sheetId || !!state.fix || active >= 0;
     $('tab-count').className = view === 'count' ? 'on' : '';
     $('tab-history').className = view === 'history' ? 'on' : '';
     $('close').hidden = active < 0;
@@ -661,7 +767,10 @@
     welcomed = false;
     show('count');
   };
-  $('tab-history').onclick = function () { show('history'); };
+  $('tab-history').onclick = function () {
+    welcomed = true;
+    show('history');
+  };
   $('logout').onclick = function () {
     $('logout').className = 'on danger';
     ask({ title: 'להתנתק מהאפליקציה?', text: 'נתונים שטרם נשלחו לקיר של יוני יישמרו בטלפון.',

@@ -105,7 +105,7 @@ h2{margin:0;height:40px;display:flex;align-items:center;padding:0 20px;backgroun
 @keyframes dot{0%{left:calc(100% - 11px);opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
 body:has(.hello) header,body:has(.hello) #note.off{display:none}
 /* first screen demo: boards fall, the app counts them */
-.demo{width:100%;max-width:340px;margin:8px 0 auto;display:flex;flex-direction:column;gap:20px}
+.demo{width:100%;max-width:340px;margin:28px 0 auto;display:flex;flex-direction:column;gap:20px}
 .yard{display:flex;justify-content:space-around;align-items:flex-end;height:104px;padding:0 4px}
 .stack{display:flex;flex-direction:column-reverse}
 /* rectangular sheets piled one on another: grained face, darker edge */
@@ -133,8 +133,10 @@ body:has(.hello) header,body:has(.hello) #note.off{display:none}
 .stage+h3{margin-top:52px}
 .hello{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(80px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
 .hello .planks{margin-top:auto;flex:none}
-.hello h2{display:block;height:auto;margin:0;padding:0;background:none;font-size:28px}
-.hello p{margin:0;font-size:18px;font-weight:600;color:var(--muted);text-wrap:balance}
+/* with the tabs under it the greeting has less room */
+body:has(#tabs:not([hidden])) .hello{padding-top:calc(36px + env(safe-area-inset-top));padding-bottom:16px}
+.hello h2{display:block;height:auto;margin:0;padding:0;background:none;font-size:28px;line-height:1.25;white-space:pre-line}
+.hello p{margin:0;font-size:17px;font-weight:600;color:var(--muted);text-wrap:balance;white-space:pre-line}
 .hello button{flex:none;width:100%;min-height:54px;margin-top:auto;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:800}
 .planks{display:flex;flex-direction:column;align-items:center;gap:5px;height:104px;justify-content:flex-end}
 .planks i{width:150px;height:22px;border-radius:6px;background:#E0B47A;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
