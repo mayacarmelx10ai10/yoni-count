@@ -91,37 +91,47 @@ h2{margin:0;height:40px;display:flex;align-items:center;padding:0 20px;backgroun
 .node svg{width:36px;height:36px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .line{position:relative;width:80px;height:4px;border-radius:4px;background:linear-gradient(90deg,#1F8A52,#D6456B,#FFD84D)}
 .line i{position:absolute;top:-4px;left:0;width:11px;height:11px;border-radius:50%;background:#D6456B;animation:dot 1.3s ease-in-out infinite}
+/* while sending: wooden sheets hop from the count over to the wall */
+.line i~i{display:none}
+#conn.sending .line{width:96px}
+#conn.sending .line i{display:block;top:-10px;width:28px;height:11px;border-radius:2px;background:linear-gradient(#EBC794 0 3px,#A56F3A 3px 5px,#E0B67E 5px 8px,#A56F3A 8px 9px,#D9AC72 9px);box-shadow:inset 0 0 0 1px #9A6532;animation:hop 1.2s linear infinite both}
+#conn.sending .line i:nth-child(2){animation-delay:.4s}
+#conn.sending .line i:nth-child(3){animation-delay:.8s}
+@keyframes hop{0%{left:calc(100% - 28px);transform:none;opacity:0}15%{opacity:1}50%{transform:translateY(-34px) rotate(-12deg)}85%{opacity:1}100%{left:0;transform:none;opacity:0}}
 #conn.done .line{background:#1F8A52}
 #conn.done .line i{display:none}
 #conn.done h3{color:#1F8A52}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes dot{0%{left:calc(100% - 11px);opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
-body:has(.hello) header{display:none}
-.hello{padding-top:env(safe-area-inset-top)}
-/* first screen demo: boards, the app on a phone, the wall sheet */
-.demo{width:100%;max-width:340px;margin:auto 0;display:flex;flex-direction:column;gap:16px}
-.yard{display:flex;justify-content:space-around;align-items:flex-end;height:104px;padding:0 8px 8px;border-radius:18px;background:#F7EBDD}
-.stack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
-.stack i{width:70px;height:11px;border-radius:4px;background:#E0B47A;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);opacity:0;transform:translateY(-20px);transition:.2s}
+body:has(.hello) header,body:has(.hello) #note.off{display:none}
+/* first screen demo: boards fall, the app counts them */
+.demo{width:100%;max-width:340px;margin:8px 0 auto;display:flex;flex-direction:column;gap:20px}
+.yard{display:flex;justify-content:space-around;align-items:flex-end;height:104px;padding:0 4px}
+.stack{display:flex;flex-direction:column-reverse}
+/* rectangular sheets piled one on another: grained face, darker edge */
+.stack i{width:100px;height:18px;margin-top:2px;border-radius:2px;background:linear-gradient(#EBC794 0 3px,#A56F3A 3px 5px,#E0B67E 5px 8px,#A56F3A 8px 10px,#EBC794 10px 13px,#A56F3A 13px 15px,#D9AC72 15px);box-shadow:inset 0 0 0 1px #9A6532;opacity:0;transform:translateY(-70px);transition:transform .4s cubic-bezier(.3,1.25,.5,1),opacity .2s}
 .stack i.on{opacity:1;transform:none}
-.stack em{order:2;height:26px;font-style:normal;font-weight:800;font-size:21px}
-.phone,.sheet{position:relative;padding:6px 12px 10px;border:2px solid var(--ink);border-radius:18px}
-.phone,.sheet{margin-top:8px;padding-top:14px}
-.phone>svg,.sheet>svg{position:absolute;top:-16px;right:14px;width:30px;height:30px;padding:4px;border-radius:50%;background:var(--ink);color:#fff}
-.sheet{border-color:#1F8A52;background:#E5F5EC}
-.sheet>svg{background:#1F8A52}
-.sheet h6{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:14px;font-weight:800}
-.hello .demo p{display:flex;justify-content:space-between;align-items:center;height:28px;margin:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:700}
-.demo p b{font-size:21px;opacity:0;transform:scale(.4);transition:.3s}
-.demo p b.on{opacity:1;transform:none}
-.sheet p b{color:#1F8A52}
-.phone .go{margin-top:8px;height:34px;border-radius:99px;background:var(--line);color:#fff;font-size:16px;font-weight:800;line-height:34px;text-align:center;transition:.2s}
-.phone .go.ready{background:var(--ink)}
-.phone .go.press{background:#1F8A52;transform:scale(.93)}
+.phone{position:relative;padding:14px 16px 8px;border:2px solid var(--ink);border-radius:20px}
+.phone>svg{position:absolute;top:-16px;right:14px;width:30px;height:30px;padding:4px;border-radius:50%;background:var(--ink);color:#fff}
+.hello .demo p{display:flex;justify-content:space-between;align-items:center;height:40px;margin:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:17px;font-weight:700}
+.hello .demo p:last-child{border-bottom:0}
+.demo p b{font-size:24px}
+.demo p b.pop{animation:demo-pop .3s ease-out}
+.phone .go{margin:8px 0 2px;height:40px;border:2px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:17px;font-weight:800;line-height:36px;text-align:center;transition:.2s}
+.phone .go.press{border-color:#1F8A52;background:#1F8A52;color:#fff;transform:scale(.93)}
+.phone .sent{position:absolute;inset:-2px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:20px;background:#1F8A52;color:#fff;font-size:19px;font-weight:800;animation:fade .25s}
+.phone.done .sent{display:flex}
+.phone.done>svg{opacity:0}
+.sent em{width:46px;height:46px;border-radius:50%;background:#fff;color:#1F8A52;font:800 28px/46px Assistant,sans-serif;font-style:normal;animation:pop .45s .75s both}
+/* three sheets settle into a pile */
+.wood{display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.wood i{width:92px;height:14px;border-radius:2px;background:linear-gradient(#EBC794 0 4px,#A56F3A 4px 6px,#E0B67E 6px 9px,#A56F3A 9px 11px,#D9AC72 11px);animation:drop .45s cubic-bezier(.2,1.4,.4,1) .15s both}
+.wood i:nth-child(2){animation-delay:.3s}.wood i:nth-child(3){animation-delay:.45s}
+@keyframes demo-pop{from{transform:scale(1.5)}to{transform:none}}
 .node{position:relative}
 .node b{position:absolute;top:100%;margin-top:10px;font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
 .stage+h3{margin-top:52px}
-.hello{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.hello{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(80px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
 .hello .planks{margin-top:auto;flex:none}
 .hello h2{display:block;height:auto;margin:0;padding:0;background:none;font-size:28px}
 .hello p{margin:0;font-size:18px;font-weight:600;color:var(--muted);text-wrap:balance}
@@ -188,7 +198,7 @@ h1.long{font-size:23px;white-space:nowrap}
 <div id="conn" class="full" hidden>
   <div class="stage">
     <div class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><b>הספירה</b></div>
-    <div class="line"><i></i></div>
+    <div class="line"><i></i><i></i><i></i></div>
     <div class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M4 15h16M10 10v10"/></svg><b>הקיר של יוני</b></div>
   </div>
   <h3 id="conn-text"></h3>

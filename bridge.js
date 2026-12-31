@@ -83,7 +83,10 @@
       var c = byId[id];
       c.values[clean(r[2])] = Number(r[3]);
       c.total += Number(r[3]);
-      if (r[4] !== undefined && r[4] !== '') c.fixed++;
+      if (r[4] !== undefined && r[4] !== '') {
+        c.fixed++;
+        if (String(r[5] || '') > (c.fixedAt || '')) c.fixedAt = String(r[5]);
+      }
       if (r[6] && r[6] !== 'נכתב' && r[6] !== 'תיקון ספירה ישנה') c.missed++;
     });
     return order.reverse();

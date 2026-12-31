@@ -118,6 +118,7 @@
   var busy = false;
   var loading = false;  // first read of the wall
   var failed = false;   // the list could not be read
+  var welcomed = false; // the greeting screen opens every entry into the app
 
   // values are kept by product name, so reordering the list keeps the numbers
   var cur = function () { return state.fix || state.draft; };
@@ -137,9 +138,9 @@
   }
 
   // the connecting animation, while the list is read from the wall
-  function connecting(on, done, text) {
+  function connecting(on, done, text, sending) {
     $('conn').hidden = !on;
-    $('conn').className = 'full' + (done ? ' done' : '');
+    $('conn').className = 'full' + (done ? ' done' : '') + (sending ? ' sending' : '');
     $('conn-text').textContent = done ? 'מחובר ✓' : text || 'מתחבר לקיר של יוני…';
   }
   function reconnect() {
@@ -163,7 +164,7 @@
   }
 
   // full screen answer after sending: green with a tick, or pink with a retry button
-  function result(ok, title, text, retry, after) {
+  function result(ok, title, text, retry, after, wood) {
     var box = $('result');
     box.textContent = '';
     box.className = 'full ' + (ok ? 'ok' : 'fail');
@@ -175,6 +176,7 @@
       if (after) after();
     };
     if (ok) box.innerHTML = '<svg class="mark" viewBox="0 0 108 108" aria-hidden="true"><circle class="ring" cx="54" cy="54" r="48"/><circle class="disc" cx="54" cy="54" r="40"/><path class="tick" d="M36 55l13 13 24-27"/></svg>';
+    if (wood) box.insertAdjacentHTML('beforeend', '<div class="wood" aria-hidden="true"><i></i><i></i><i></i></div>');
     box.appendChild(el('h3', '', title));
     if (text) box.appendChild(el('p', '', text));
     if (retry) {
@@ -282,12 +284,13 @@
 
   function build() {
     var top = list.scrollTop;
+    if (!welcomed && state.sheetId && list.querySelector('.hello')) return render();   // keep the animation running
     var slow = loading || (state.sheetId && view === 'count' && !state.items.length && !failed && signedIn());
-    if (slow && list.querySelector('.wait')) return render();   // keep the animation running
+    if (slow && welcomed && list.querySelector('.wait')) return render();   // keep the animation running
     list.textContent = '';
     rows = [];
-    if (slow) list.appendChild(loader());
-    else if (!state.sheetId) buildSetup();
+    if (!state.sheetId ? !slow : !welcomed) buildSetup();
+    else if (slow) list.appendChild(loader());
     else if (view === 'history') buildHistory();
     else if (!state.items.length) list.appendChild(el('div', 'empty', 'הרשימה עוד לא נטענה'));
     else {
@@ -332,40 +335,42 @@
       }).catch(function () {});
   }
 
-  // what the app does, on the first screen: boards are counted, fill the app, and go to the wall together
+  // what the app does, on the first screen: every board that falls is counted in the app
   function demo() {
     var P = [['MDF 4', 5], ['MDF 6', 3], ['טווין', 4]];
-    var rows = P.map(function (p) { return '<p><span>' + p[0] + '</span><b>' + p[1] + '</b></p>'; }).join('');
     var d = el('div', 'demo');
     d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<div class="yard">' + P.map(function (p) {
-      return '<div class="stack">' + new Array(p[1] + 1).join('<i></i>') + '<em></em></div>';
+      return '<div class="stack">' + new Array(p[1] + 1).join('<i></i>') + '</div>';
     }).join('') + '</div>' +
-      '<div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg>' + rows +
-      '<div class="go">שלח לקיר</div></div>' +
-      '<div class="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8v8H8zM8 13h8M12 9v8"/></svg><h6>הקיר של יוני</h6>' + rows + '</div>';
-    var all = function (q) { return d.querySelectorAll(q); };
-    var stacks = all('.stack'), app = all('.phone b'), wall = all('.sheet b'), send = d.querySelector('.go');
-    var on = function (list, yes) { list.forEach(function (e) { e.classList.toggle('on', yes); }); };
+      '<div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg>' +
+      P.map(function (p) { return '<p><span>' + p[0] + '</span><b></b></p>'; }).join('') + '<div class="go">שלח לקיר של יוני</div><div class="sent"><em>✓</em><div class="wood"><i></i><i></i><i></i></div>עודכן בקיר של יוני</div></div>';
+    var stacks = d.querySelectorAll('.stack'), counts = d.querySelectorAll('.phone b'), send = d.querySelector('.go');
     function run(first) {
       if (!first && !d.isConnected) return;   // left the first screen
-      on(all('.stack i'), false); on(app, false); on(wall, false);
-      stacks.forEach(function (s) { s.lastChild.textContent = ''; });
+      d.querySelectorAll('.stack i').forEach(function (i) { i.classList.remove('on'); });
+      counts.forEach(function (c) { c.textContent = ''; c.className = ''; });
       send.className = 'go';
-      var t = 400;
-      var at = function (ms, f) { setTimeout(f, ms); };
+      send.parentNode.classList.remove('done');
+      var t = 500;
       P.forEach(function (p, k) {
         stacks[k].querySelectorAll('i').forEach(function (board, i) {
-          at(t, function () { board.classList.add('on'); stacks[k].lastChild.textContent = i + 1; });
-          t += 250;
+          setTimeout(function () { board.classList.add('on'); }, t);
+          setTimeout(function () {   // counted as it lands
+            counts[k].textContent = i + 1;
+            counts[k].className = '';
+            void counts[k].offsetWidth;
+            counts[k].className = 'pop';
+          }, t + 300);
+          t += 400;
         });
-        at(t + 100, function () { app[k].classList.add('on'); });
-        t += 450;
+        t += 400;
       });
-      at(t, function () { send.className = 'go ready'; }); t += 700;
-      at(t, function () { send.className = 'go ready press'; }); t += 350;
-      at(t, function () { send.className = 'go ready'; on(wall, true); }); t += 3200;
-      at(t, run);
+      setTimeout(function () { send.className = 'go ready'; }, t);
+      setTimeout(function () { send.className = 'go ready press'; }, t + 900);
+      setTimeout(function () { send.className = 'go ready'; }, t + 1250);
+      setTimeout(function () { send.parentNode.classList.add('done'); }, t + 1400);
+      setTimeout(run, t + 4200);
     }
     run(true);
     return d;
@@ -381,9 +386,16 @@
     var title = el('h2', '', greeting[0]), sub = el('p', '', greeting[1]);
     title.id = 'hello';
     sub.id = 'hello-sub';
-    var ok = el('button', '', 'התחברות עם גוגל');
+    var ok = el('button', '', state.sheetId ? 'להתחיל לספור' : 'התחברות עם גוגל');
     ok.onclick = function () {
       note('');
+      if (state.sheetId) {
+        welcomed = true;
+        build();
+        if (!signedIn()) reconnect();   // Google asks for a tap, this is it
+        return;
+      }
+      welcomed = true;
       (signedIn() ? Promise.resolve() : signIn()).then(openWall).catch(function (e) { note(e.message); });
     };
     box.append(title, sub, demo(), ok);
@@ -421,16 +433,11 @@
     state.history.forEach(function (c, i) {
       var card = el('div', 'card');
       var text = el('div');
-      var prev = state.history[i + 1];
       var n = Object.keys(c.values).length;
-      var sum = c.total.toLocaleString('he-IL') + ' חבילות סגורות · ' + (n === 1 ? 'מוצר אחד' : n + ' מוצרים');
-      if (prev) {
-        var diff = c.total - prev.total;
-        sum += ' · \u200E' + (diff > 0 ? '+' : '') + diff;
-      }
+      var sum = (n === 1 ? 'מוצר אחד' : n + ' מוצרים') + ' (' + c.total.toLocaleString('he-IL') + ' חבילות)';
       var sent = c.missed ? el('small', 'part', 'נשלח לקיר ' + time(c.date) + ' · ' + (c.missed === 1 ? 'מוצר אחד לא נכתב' : c.missed + ' לא נכתבו'))
         : el('small', 'good', '✓ נשלח לקיר ' + time(c.date));
-      if (c.fixed) sent.textContent += ' · תוקן ' + c.fixed;
+      if (c.fixed) sent.textContent += ' · תוקן ' + c.fixed + (c.fixedAt ? ' ב-' + shortDay(c.fixedAt) + ' ' + time(c.fixedAt) : '');
       text.append(el('h4', '', day(c.date)), sent);
       var fix = el('button');
       fix.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>תיקון';
@@ -475,7 +482,7 @@
       (monthlyDone ? ' · חודשי ' + monthlyDone : '');
     $('nav').hidden = !state.fix || view !== 'count' || active >= 0;
     $('search').hidden = !counting || active >= 0;
-    $('tabs').hidden = !state.sheetId || !!state.fix || active >= 0;
+    $('tabs').hidden = !state.sheetId || !welcomed || !!state.fix || active >= 0;
     $('tab-count').className = view === 'count' ? 'on' : '';
     $('tab-history').className = view === 'history' ? 'on' : '';
     $('close').hidden = active < 0;
@@ -578,10 +585,16 @@
     note('');
     render();
     // signIn starts inside the tap that asked to send
+    var since;
     (signedIn() ? Promise.resolve() : signIn()).then(function () {
-      connecting(true, false, 'שולח לקיר של יוני…');   // after sign-in, so Google's window is not covered
+      connecting(true, false, 'שולח לקיר של יוני…', true);   // after sign-in, so Google's window is not covered
+      since = Date.now();
       return Bridge.send({ id: cur().id, values: cur().values });
     }).then(keep).then(function (r) {
+      return new Promise(function (go) {   // long enough to be seen
+        setTimeout(function () { go(r); }, Math.max(0, 2400 - (Date.now() - since)));
+      });
+    }).then(function (r) {
       connecting(false);
       busy = false;
       var sentId = cur().id;
@@ -597,7 +610,7 @@
       build();
       var after = function () { note(problems); };
       if (r.oldFix) result(true, 'התיקון נשמר בהיסטוריה', 'הקיר לא השתנה.', null, after);
-      else result(true, r.written ? written : 'הקיר לא השתנה', '', null, after);
+      else result(true, r.written ? written : 'הקיר לא השתנה', '', null, after, r.written > 0);
     }).catch(function (e) {
       connecting(false);
       busy = false;
@@ -663,6 +676,15 @@
     else if (e.key === 'Backspace') press('back');
     else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); press('next'); }
     else if (e.key === 'Escape') { if (answer) answer(false); else leave(function () { select(-1); }); }
+  });
+
+  // the phone keeps the app open in the background: coming back after a while is a new entry
+  var away = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { away = Date.now(); return; }
+    if (!away || Date.now() - away < 30 * 60000 || active >= 0 || busy) return;
+    welcomed = false;
+    build();
   });
 
   refresh();
