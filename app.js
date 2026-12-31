@@ -592,7 +592,7 @@
       return Bridge.send({ id: cur().id, values: cur().values });
     }).then(keep).then(function (r) {
       return new Promise(function (go) {   // long enough to be seen
-        setTimeout(function () { go(r); }, Math.max(0, 2400 - (Date.now() - since)));
+        setTimeout(function () { go(r); }, Math.max(0, 1200 - (Date.now() - since)));
       });
     }).then(function (r) {
       connecting(false);
@@ -652,7 +652,10 @@
   }
   // cancels a correction
   $('nav').onclick = function () { delete state.fix; save(); show('count'); };
-  $('tab-count').onclick = function () { show('count'); };
+  $('tab-count').onclick = function () {   // the greeting screen first, then the list
+    welcomed = false;
+    show('count');
+  };
   $('tab-history').onclick = function () { show('history'); };
   $('logout').onclick = function () {
     $('logout').className = 'on danger';

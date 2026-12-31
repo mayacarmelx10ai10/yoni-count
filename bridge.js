@@ -92,8 +92,10 @@
     return order.reverse();
   }
 
+  var seen = null;   // the tab names at the last read, so a send does not wait for them first
+
   async function load() {
-    var tabs = await tabNames();
+    var tabs = seen = await tabNames();
     var both = await Promise.all([items(tabs), historyRows(tabs)]);
     var list = both[0], history = counts(both[1]).slice(0, 30);
     return { items: list.map(function (it) { return { n: it.n, g: it.g }; }), history: history };
@@ -140,8 +142,16 @@
 
   // a new count, or a correction of an existing one (same id)
   async function send(req) {
-    var tabs = await tabNames();
-    var both = await Promise.all([items(tabs), historyRows(tabs)]);
+    var known = seen && seen.indexOf(LIST_TAB) >= 0 && seen.indexOf(HISTORY_TAB) >= 0;
+    var tabs, both;
+    if (known) {
+      var all = await Promise.all([tabNames(), items(seen), historyRows(seen.slice())]);
+      tabs = seen = all[0];
+      both = [all[1], all[2]];
+    } else {
+      tabs = seen = await tabNames();
+      both = await Promise.all([items(tabs), historyRows(tabs)]);
+    }
     var list = both[0], values = {};
     list.forEach(function (it) {
       var v = req.values[it.n];
@@ -182,9 +192,14 @@
       await api('/values/' + range(HISTORY_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', 'POST', { values: added });
     }
 
+    // the history is already in hand: no second read of the file before answering
+    updates.forEach(function (u) {
+      var i = Number(u.range.match(/!D(\d+)/)[1]) - 1, v = u.values[0], r = data[i];
+      data[i] = [r[0], r[1], r[2], v[0], v[1], v[2], v[3], r[7]];
+    });
     var problems = Object.keys(status).filter(function (n) { return status[n] !== 'נכתב'; })
       .map(function (n) { return { n: n, why: status[n] }; });
-    var out = await load();
+    var out = { items: list.map(function (it) { return { n: it.n, g: it.g }; }), history: counts(data.concat(added)).slice(0, 30) };
     out.written = Object.keys(status).length - problems.length;
     out.problems = problems;
     out.oldFix = old;
